@@ -10,41 +10,40 @@ const NAV_ITEMS = [
   { href: "/study",     label: "Study",     icon: "📚" },
 ];
 
+// 로고 + 메뉴만 담당 (nav wrapper는 NavbarWrapper에서)
 export default function Navbar() {
   const pathname = usePathname();
 
   return (
-    <nav className="fixed top-0 left-0 right-0 z-50 border-b border-[var(--border)] bg-[var(--bg)]/90 backdrop-blur">
-      <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3">
-        {/* 로고 */}
-        <Link href="/" className="font-bold text-[var(--accent)] glow-text tracking-widest text-sm">
-          heezzing.quest
-        </Link>
+    <div className="flex items-center gap-4">
+      {/* 로고 */}
+      <Link href="/" className="font-bold text-[#22c55e] tracking-widest text-sm" style={{ textShadow: "0 0 10px rgba(34,197,94,0.6)" }}>
+        heezzing.quest
+      </Link>
 
-        {/* 메뉴 */}
-        <ul className="flex gap-1">
-          {NAV_ITEMS.map(({ href, label, icon }) => {
-            const active = pathname.startsWith(href);
-            return (
-              <li key={href}>
-                <Link
-                  href={href}
-                  className={`
-                    flex items-center gap-1.5 rounded px-3 py-1.5 text-xs font-medium transition-all
-                    ${active
-                      ? "bg-[var(--accent)] text-[var(--bg)] glow"
-                      : "text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--bg-card)]"
-                    }
-                  `}
-                >
-                  <span>{icon}</span>
-                  <span className="hidden sm:inline">{label}</span>
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
-      </div>
-    </nav>
+      {/* 메뉴 */}
+      <ul className="flex gap-1">
+        {NAV_ITEMS.map(({ href, label, icon }) => {
+          const active = pathname.startsWith(href);
+          return (
+            <li key={href}>
+              <Link
+                href={href}
+                className={`
+                  flex items-center gap-1.5 rounded px-3 py-1.5 text-xs font-medium transition-all
+                  ${active
+                    ? "bg-[#22c55e] text-[#0f172a]"
+                    : "text-[#6b7280] hover:text-[#e5e7eb] hover:bg-[#1e293b]"
+                  }
+                `}
+              >
+                <span>{icon}</span>
+                <span className="hidden sm:inline">{label}</span>
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
   );
 }

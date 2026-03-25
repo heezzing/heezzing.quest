@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Geist_Mono } from "next/font/google";
 import "./globals.css";
-import Navbar from "@/components/layout/Navbar";
+import NavbarWrapper from "@/components/layout/NavbarWrapper";
 
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
@@ -21,7 +21,7 @@ export default function RootLayout({
   return (
     <html lang="ko" className={`${geistMono.variable} h-full`}>
       <body className="min-h-full bg-[#0f172a] text-[#e5e7eb] antialiased">
-        <Navbar />
+        <NavbarWrapper />
         <main className="mx-auto max-w-5xl px-4 pt-20 pb-12">
           {children}
         </main>
