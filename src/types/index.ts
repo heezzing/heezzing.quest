@@ -40,10 +40,35 @@ export interface CharacterLevel {
 }
 
 // ---------- Workout ----------
+
+// 운동 부위 목록 (순서 고정)
+export const MUSCLE_GROUPS = ["하체", "가슴&어깨", "등", "유산소", "복근", "폼롤러"] as const;
+export type MuscleGroup = typeof MUSCLE_GROUPS[number];
+
+// 부위별 색상
+export const MUSCLE_COLORS: Record<MuscleGroup, string> = {
+  "하체":    "#f97316", // orange
+  "가슴&어깨": "#ef4444", // red
+  "등":      "#3b82f6", // blue
+  "유산소":  "#22c55e", // green
+  "복근":    "#a855f7", // purple
+  "폼롤러":  "#eab308", // yellow
+};
+
+// 운동 종목 한 줄
+export interface Exercise {
+  name: string;
+  weight: string; // 없어도 됨 (유산소, 폼롤러 등)
+  reps: string;
+  sets: string;
+}
+
 export interface WorkoutPost {
   id: number;
-  date: string;          // YYYY-MM-DD
-  content: string;
+  date: string;       // YYYY-MM-DD
+  muscles: string;    // JSON: MuscleGroup[]
+  exercises: string;  // JSON: Exercise[]
+  content: string;    // 메모 (선택)
   image_url?: string;
   created_at: string;
   updated_at: string;
