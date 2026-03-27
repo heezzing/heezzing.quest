@@ -6,11 +6,12 @@ import { db } from "@/lib/db";
 import { auth } from "@/lib/auth";
 import { isAdminEmail } from "@/lib/auth";
 import WorkoutCalendar from "@/components/workout/WorkoutCalendar";
+import { toPlain } from "@/lib/db";
 import type { WorkoutPost } from "@/types";
 
 async function getWorkoutPosts(): Promise<WorkoutPost[]> {
   const rows = await db.execute("SELECT * FROM workout_posts ORDER BY date DESC");
-  return rows.rows as unknown as WorkoutPost[];
+  return toPlain<WorkoutPost>(rows.rows);
 }
 
 export default async function WorkoutPage() {

@@ -6,13 +6,14 @@ import { db } from "@/lib/db";
 import { auth } from "@/lib/auth";
 import { isAdminEmail } from "@/lib/auth";
 import KanbanBoard from "@/components/study/KanbanBoard";
+import { toPlain } from "@/lib/db";
 import type { StudyTask } from "@/types";
 
 async function getStudyTasks(): Promise<StudyTask[]> {
   const rows = await db.execute(
     "SELECT * FROM study_tasks ORDER BY date ASC, created_at ASC"
   );
-  return rows.rows as unknown as StudyTask[];
+  return toPlain<StudyTask>(rows.rows);
 }
 
 export default async function StudyPage() {

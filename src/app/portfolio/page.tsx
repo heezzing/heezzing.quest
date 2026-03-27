@@ -6,13 +6,14 @@ import { db } from "@/lib/db";
 import { auth } from "@/lib/auth";
 import { isAdminEmail } from "@/lib/auth";
 import PortfolioGrid from "@/components/portfolio/PortfolioGrid";
+import { toPlain } from "@/lib/db";
 import type { PortfolioPost } from "@/types";
 
 async function getPortfolioPosts(): Promise<PortfolioPost[]> {
   const rows = await db.execute(
     "SELECT * FROM portfolio_posts ORDER BY created_at DESC"
   );
-  return rows.rows as unknown as PortfolioPost[];
+  return toPlain<PortfolioPost>(rows.rows);
 }
 
 export default async function PortfolioPage() {

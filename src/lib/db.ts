@@ -20,3 +20,8 @@ declare global {
 
 export const db = globalThis.__db ?? createDbClient();
 if (process.env.NODE_ENV !== "production") globalThis.__db = db;
+
+// Turso row → plain object 변환 (Server→Client 직렬화 필요)
+export function toPlain<T>(rows: unknown[]): T[] {
+  return JSON.parse(JSON.stringify(rows)) as T[];
+}
