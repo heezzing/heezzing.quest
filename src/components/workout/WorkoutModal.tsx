@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { displayDate } from "@/lib/date";
 import Button from "@/components/ui/Button";
 import { MUSCLE_GROUPS, MUSCLE_COLORS } from "@/types";
-import type { WorkoutPost, MuscleGroup, Exercise, WeightExercise, CardioExercise } from "@/types";
+import type { WorkoutPost, WorkoutType, MuscleGroup, Exercise, WeightExercise, CardioExercise } from "@/types";
 
 interface WorkoutModalProps {
   date: string;
@@ -43,6 +43,7 @@ export default function WorkoutModal({ date, post, isAdmin, onClose }: WorkoutMo
     ? normalizeExercises(parseJson<unknown[]>(post.exercises, []))
     : [];
 
+  const [workoutType, setWorkoutType] = useState<WorkoutType>(post?.workout_type ?? "personal");
   const [muscles, setMuscles] = useState<MuscleGroup[]>(
     post ? parseJson<MuscleGroup[]>(post.muscles, []) : []
   );
@@ -91,7 +92,7 @@ export default function WorkoutModal({ date, post, isAdmin, onClose }: WorkoutMo
   async function handleSave() {
     setLoading(true);
     const filtered = exercises.filter((e) => e.name.trim());
-    const body = { muscles, exercises: filtered, content };
+    const body = { workout_type: workoutType, muscles, exercises: filtered, content };
 
     if (post) {
       await fetch(`/api/workout/${post.id}`, {
@@ -144,6 +145,34 @@ export default function WorkoutModal({ date, post, isAdmin, onClose }: WorkoutMo
         </div>
 
         <div className="overflow-y-auto flex-1 px-5 py-4 space-y-5">
+
+          {/* ── 개인운동 / PT 토글 ── */}
+          <div>
+            <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-[#6b7280]">운동 유형</p>
+            <div className="flex gap-2">
+              {(["personal", "pt"] as WorkoutType[]).map((t) => {
+                const label = t === "personal" ? "개인운동" : "PT";
+                const active = editing ? workoutType === t : (post?.workout_type ?? "personal") === t;
+                return (
+                  <button
+                    key={t}
+                    type="button"
+                    disabled={!editing}
+                    onClick={() => editing && setWorkoutType(t)}
+                    className="rounded-full border px-4 py-1 text-xs font-semibold transition-all"
+                    style={{
+                      borderColor: active ? "#22c55e" : "#334155",
+                      backgroundColor: active ? "#22c55e22" : "transparent",
+                      color: active ? "#22c55e" : "#6b7280",
+                      cursor: editing ? "pointer" : "default",
+                    }}
+                  >
+                    {t === "personal" ? "🏋️" : "👨‍🏫"} {label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
 
           {/* ── 부위 체크박스 ── */}
           <div>

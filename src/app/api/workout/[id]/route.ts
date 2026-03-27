@@ -14,11 +14,11 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
   if (denied) return NextResponse.json(denied, { status: 403 });
 
   const { id } = await params;
-  const { muscles, exercises, content } = await req.json();
+  const { workout_type, muscles, exercises, content } = await req.json();
 
   await db.execute(
-    "UPDATE workout_posts SET muscles=?, exercises=?, content=?, updated_at=datetime('now') WHERE id=?",
-    [JSON.stringify(muscles ?? []), JSON.stringify(exercises ?? []), content ?? "", id]
+    "UPDATE workout_posts SET workout_type=?, muscles=?, exercises=?, content=?, updated_at=datetime('now') WHERE id=?",
+    [workout_type ?? "personal", JSON.stringify(muscles ?? []), JSON.stringify(exercises ?? []), content ?? "", id]
   );
 
   return NextResponse.json({ success: true });

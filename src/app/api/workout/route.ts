@@ -11,15 +11,12 @@ export async function POST(req: NextRequest) {
   const denied = await requireAdmin();
   if (denied) return NextResponse.json(denied, { status: 403 });
 
-  const { date, muscles, exercises, content } = await req.json();
+  const { date, workout_type, muscles, exercises, content } = await req.json();
   if (!date) return NextResponse.json({ error: "date required" }, { status: 400 });
 
-  const musclesJson  = JSON.stringify(muscles  ?? []);
-  const exercisesJson = JSON.stringify(exercises ?? []);
-
   await db.execute(
-    "INSERT INTO workout_posts (date, muscles, exercises, content) VALUES (?, ?, ?, ?)",
-    [date, musclesJson, exercisesJson, content ?? ""]
+    "INSERT INTO workout_posts (date, workout_type, muscles, exercises, content) VALUES (?, ?, ?, ?, ?)",
+    [date, workout_type ?? "personal", JSON.stringify(muscles ?? []), JSON.stringify(exercises ?? []), content ?? ""]
   );
 
   return NextResponse.json({ success: true }, { status: 201 });

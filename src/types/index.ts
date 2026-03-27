@@ -73,12 +73,15 @@ export interface CardioExercise {
 
 export type Exercise = WeightExercise | CardioExercise;
 
+export type WorkoutType = "personal" | "pt";
+
 export interface WorkoutPost {
   id: number;
-  date: string;       // YYYY-MM-DD
-  muscles: string;    // JSON: MuscleGroup[]
-  exercises: string;  // JSON: Exercise[]
-  content: string;    // 메모 (선택)
+  date: string;              // YYYY-MM-DD
+  workout_type: WorkoutType; // 개인운동 | PT
+  muscles: string;           // JSON: MuscleGroup[]
+  exercises: string;         // JSON: Exercise[]
+  content: string;           // 메모 (선택)
   image_url?: string;
   created_at: string;
   updated_at: string;

@@ -145,13 +145,18 @@ export default function WorkoutCalendar({ posts, isAdmin }: WorkoutCalendarProps
                   ${!isSelected && !post ? "hover:bg-[#334155]/30" : ""}
                 `}
               >
-                {/* 날짜 숫자 */}
-                <span className={`
-                  block text-xs mb-1 leading-none
-                  ${isToday ? "font-bold text-[#22c55e]" : post ? "text-[#e5e7eb]" : "text-[#6b7280]"}
-                `}>
-                  {date.getDate()}
-                </span>
+                {/* 날짜 숫자 + PT 뱃지 */}
+                <div className="flex items-center gap-0.5 mb-1">
+                  <span className={`
+                    text-xs leading-none
+                    ${isToday ? "font-bold text-[#22c55e]" : post ? "text-[#e5e7eb]" : "text-[#6b7280]"}
+                  `}>
+                    {date.getDate()}
+                  </span>
+                  {post?.workout_type === "pt" && (
+                    <span className="text-[8px] leading-none text-[#a855f7]">PT</span>
+                  )}
+                </div>
 
                 {/* 부위 태그 */}
                 <div className="flex flex-col gap-0.5">
@@ -182,7 +187,17 @@ export default function WorkoutCalendar({ posts, isAdmin }: WorkoutCalendarProps
         <div className="rounded-lg border border-[#22c55e]/30 bg-[#1e293b] p-4 space-y-4">
           {/* 날짜 + 버튼 */}
           <div className="flex items-center justify-between">
-            <h3 className="font-semibold text-[#22c55e]">💪 {displayDate(selectedDate)}</h3>
+            <div className="flex items-center gap-2">
+              <h3 className="font-semibold text-[#22c55e]">💪 {displayDate(selectedDate)}</h3>
+              <span className="rounded-full border px-2 py-0.5 text-xs"
+                style={{
+                  borderColor: selectedPost.workout_type === "pt" ? "#a855f7" : "#334155",
+                  color: selectedPost.workout_type === "pt" ? "#a855f7" : "#6b7280",
+                  backgroundColor: selectedPost.workout_type === "pt" ? "#a855f722" : "transparent",
+                }}>
+                {selectedPost.workout_type === "pt" ? "👨‍🏫 PT" : "🏋️ 개인"}
+              </span>
+            </div>
             <div className="flex gap-2">
               {isAdmin && (
                 <button
