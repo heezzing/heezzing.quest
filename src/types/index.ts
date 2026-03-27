@@ -55,13 +55,23 @@ export const MUSCLE_COLORS: Record<MuscleGroup, string> = {
   "폼롤러":  "#eab308", // yellow
 };
 
-// 운동 종목 한 줄
-export interface Exercise {
+// 웨이트 운동 한 줄
+export interface WeightExercise {
+  type: "weight";
   name: string;
-  weight: string; // 없어도 됨 (유산소, 폼롤러 등)
-  reps: string;
-  sets: string;
+  weight: string; // kg (비워도 됨)
+  reps: string;   // 횟수
+  sets: string;   // 세트
 }
+
+// 유산소 운동 한 줄
+export interface CardioExercise {
+  type: "cardio";
+  name: string;
+  minutes: string; // 분
+}
+
+export type Exercise = WeightExercise | CardioExercise;
 
 export interface WorkoutPost {
   id: number;

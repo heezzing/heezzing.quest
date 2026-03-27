@@ -1,15 +1,18 @@
 // ============================================================
-// 날짜 유틸 함수
+// 날짜 유틸 함수 (로컬 시간 기준 - 한국 KST)
 // ============================================================
 
-// 오늘 날짜 YYYY-MM-DD
-export function today(): string {
-  return new Date().toISOString().split("T")[0];
+// Date 객체 → YYYY-MM-DD (로컬 시간 기준)
+export function formatDate(date: Date): string {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, "0");
+  const d = String(date.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
 }
 
-// Date 객체 → YYYY-MM-DD
-export function formatDate(date: Date): string {
-  return date.toISOString().split("T")[0];
+// 오늘 날짜 YYYY-MM-DD (로컬 시간 기준)
+export function today(): string {
+  return formatDate(new Date());
 }
 
 // YYYY-MM-DD → M월 D일 표시
@@ -37,7 +40,6 @@ export function getCalendarGrid(year: number, month: number): (Date | null)[] {
   const grid: (Date | null)[] = Array(startWeekday).fill(null);
   grid.push(...days);
 
-  // 6주 완성 (42칸)
   while (grid.length < 42) grid.push(null);
   return grid;
 }

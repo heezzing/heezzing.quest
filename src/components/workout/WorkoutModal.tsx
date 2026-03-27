@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { displayDate } from "@/lib/date";
 import Button from "@/components/ui/Button";
 import { MUSCLE_GROUPS, MUSCLE_COLORS } from "@/types";
-import type { WorkoutPost, MuscleGroup, Exercise } from "@/types";
+import type { WorkoutPost, MuscleGroup, Exercise, WeightExercise, CardioExercise } from "@/types";
 
 interface WorkoutModalProps {
   date: string;
@@ -19,48 +19,79 @@ function parseJson<T>(str: string, fallback: T): T {
   catch { return fallback; }
 }
 
-function emptyExercise(): Exercise {
-  return { name: "", weight: "", reps: "", sets: "" };
+function emptyWeight(): WeightExercise {
+  return { type: "weight", name: "", weight: "", reps: "", sets: "" };
+}
+
+function emptyCardio(): CardioExercise {
+  return { type: "cardio", name: "", minutes: "" };
+}
+
+// 기존 데이터(type 없는 구버전) 호환 변환
+function normalizeExercises(raw: unknown[]): Exercise[] {
+  return raw.map((ex) => {
+    const e = ex as Record<string, string>;
+    if (e.type === "cardio") return e as unknown as CardioExercise;
+    return { type: "weight", name: e.name ?? "", weight: e.weight ?? "", reps: e.reps ?? "", sets: e.sets ?? "" } as WeightExercise;
+  });
 }
 
 export default function WorkoutModal({ date, post, isAdmin, onClose }: WorkoutModalProps) {
   const router = useRouter();
 
+  const initExercises = post
+    ? normalizeExercises(parseJson<unknown[]>(post.exercises, []))
+    : [];
+
   const [muscles, setMuscles] = useState<MuscleGroup[]>(
     post ? parseJson<MuscleGroup[]>(post.muscles, []) : []
   );
-  const [exercises, setExercises] = useState<Exercise[]>(
-    post ? parseJson<Exercise[]>(post.exercises, []) : [emptyExercise()]
-  );
+  const [exercises, setExercises] = useState<Exercise[]>(initExercises);
   const [content, setContent] = useState(post?.content ?? "");
   const [editing, setEditing] = useState(!post && isAdmin);
   const [loading, setLoading] = useState(false);
 
+  const weights = exercises.filter((e): e is WeightExercise => e.type === "weight");
+  const cardios = exercises.filter((e): e is CardioExercise => e.type === "cardio");
+
   // 부위 토글
   function toggleMuscle(m: MuscleGroup) {
-    setMuscles((prev) =>
-      prev.includes(m) ? prev.filter((x) => x !== m) : [...prev, m]
-    );
+    setMuscles((prev) => prev.includes(m) ? prev.filter((x) => x !== m) : [...prev, m]);
   }
 
-  // 종목 필드 수정
-  function updateExercise(idx: number, field: keyof Exercise, value: string) {
-    setExercises((prev) =>
-      prev.map((ex, i) => (i === idx ? { ...ex, [field]: value } : ex))
-    );
+  // 웨이트 필드 수정
+  function updateWeight(idx: number, field: keyof Omit<WeightExercise, "type">, value: string) {
+    const weightIdxs = exercises
+      .map((e, i) => e.type === "weight" ? i : -1)
+      .filter((i) => i !== -1);
+    const realIdx = weightIdxs[idx];
+    setExercises((prev) => prev.map((e, i) =>
+      i === realIdx ? { ...e, [field]: value } as WeightExercise : e
+    ));
   }
 
-  function addExercise() {
-    setExercises((prev) => [...prev, emptyExercise()]);
+  // 유산소 필드 수정
+  function updateCardio(idx: number, field: keyof Omit<CardioExercise, "type">, value: string) {
+    const cardioIdxs = exercises
+      .map((e, i) => e.type === "cardio" ? i : -1)
+      .filter((i) => i !== -1);
+    const realIdx = cardioIdxs[idx];
+    setExercises((prev) => prev.map((e, i) =>
+      i === realIdx ? { ...e, [field]: value } as CardioExercise : e
+    ));
   }
 
-  function removeExercise(idx: number) {
-    setExercises((prev) => prev.filter((_, i) => i !== idx));
+  function removeExercise(globalIdx: number) {
+    setExercises((prev) => prev.filter((_, i) => i !== globalIdx));
   }
+
+  function addWeight() { setExercises((prev) => [...prev, emptyWeight()]); }
+  function addCardio() { setExercises((prev) => [...prev, emptyCardio()]); }
 
   async function handleSave() {
     setLoading(true);
-    const body = { muscles, exercises: exercises.filter((e) => e.name.trim()), content };
+    const filtered = exercises.filter((e) => e.name.trim());
+    const body = { muscles, exercises: filtered, content };
 
     if (post) {
       await fetch(`/api/workout/${post.id}`, {
@@ -91,12 +122,11 @@ export default function WorkoutModal({ date, post, isAdmin, onClose }: WorkoutMo
     onClose();
   }
 
-  const parsedMuscles: MuscleGroup[] = post
-    ? parseJson<MuscleGroup[]>(post.muscles, [])
-    : muscles;
-  const parsedExercises: Exercise[] = post
-    ? parseJson<Exercise[]>(post.exercises, [])
-    : exercises;
+  // 보기 모드용 파싱
+  const viewMuscles = post ? parseJson<MuscleGroup[]>(post.muscles, []) : muscles;
+  const viewExercises = post ? normalizeExercises(parseJson<unknown[]>(post.exercises, [])) : exercises;
+  const viewWeights = viewExercises.filter((e): e is WeightExercise => e.type === "weight");
+  const viewCardios = viewExercises.filter((e): e is CardioExercise => e.type === "cardio");
 
   return (
     <div
@@ -108,7 +138,7 @@ export default function WorkoutModal({ date, post, isAdmin, onClose }: WorkoutMo
         onClick={(e) => e.stopPropagation()}
       >
         {/* 헤더 */}
-        <div className="flex items-center justify-between px-5 py-4 border-b border-[#334155]">
+        <div className="flex items-center justify-between px-5 py-4 border-b border-[#334155] shrink-0">
           <h2 className="font-semibold text-[#22c55e]">💪 {displayDate(date)}</h2>
           <button onClick={onClose} className="text-[#6b7280] hover:text-[#e5e7eb]">✕</button>
         </div>
@@ -120,7 +150,7 @@ export default function WorkoutModal({ date, post, isAdmin, onClose }: WorkoutMo
             <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-[#6b7280]">오늘의 루틴</p>
             <div className="flex flex-wrap gap-2">
               {MUSCLE_GROUPS.map((m) => {
-                const checked = editing ? muscles.includes(m) : parsedMuscles.includes(m);
+                const checked = editing ? muscles.includes(m) : viewMuscles.includes(m);
                 const color = MUSCLE_COLORS[m];
                 return (
                   <button
@@ -143,80 +173,108 @@ export default function WorkoutModal({ date, post, isAdmin, onClose }: WorkoutMo
             </div>
           </div>
 
-          {/* ── 운동 종목 목록 ── */}
+          {/* ── 웨이트 섹션 ── */}
           <div>
-            <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-[#6b7280]">운동 기록</p>
-
+            <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-[#6b7280]">
+              🏋️ 웨이트
+            </p>
             {editing ? (
               <div className="space-y-2">
-                {/* 컬럼 헤더 */}
-                <div className="grid grid-cols-[1fr_70px_60px_60px_24px] gap-1.5 text-xs text-[#6b7280] px-1">
-                  <span>운동명</span><span>무게</span><span>횟수</span><span>세트</span><span />
+                <div className="grid grid-cols-[1fr_68px_58px_58px_20px] gap-1.5 text-xs text-[#6b7280] px-1">
+                  <span>운동명</span><span>무게(kg)</span><span>횟수</span><span>세트</span><span />
                 </div>
-
-                {exercises.map((ex, idx) => (
-                  <div key={idx} className="grid grid-cols-[1fr_70px_60px_60px_24px] gap-1.5 items-center">
-                    <input
-                      type="text"
-                      placeholder="스쿼트"
-                      value={ex.name}
-                      onChange={(e) => updateExercise(idx, "name", e.target.value)}
-                      className="rounded border border-[#334155] bg-[#0f172a] px-2 py-1.5 text-xs text-[#e5e7eb] placeholder-[#6b7280] focus:border-[#22c55e] focus:outline-none"
-                    />
-                    <input
-                      type="text"
-                      placeholder="60kg"
-                      value={ex.weight}
-                      onChange={(e) => updateExercise(idx, "weight", e.target.value)}
-                      className="rounded border border-[#334155] bg-[#0f172a] px-2 py-1.5 text-xs text-[#e5e7eb] placeholder-[#6b7280] focus:border-[#22c55e] focus:outline-none"
-                    />
-                    <input
-                      type="text"
-                      placeholder="10회"
-                      value={ex.reps}
-                      onChange={(e) => updateExercise(idx, "reps", e.target.value)}
-                      className="rounded border border-[#334155] bg-[#0f172a] px-2 py-1.5 text-xs text-[#e5e7eb] placeholder-[#6b7280] focus:border-[#22c55e] focus:outline-none"
-                    />
-                    <input
-                      type="text"
-                      placeholder="5세트"
-                      value={ex.sets}
-                      onChange={(e) => updateExercise(idx, "sets", e.target.value)}
-                      className="rounded border border-[#334155] bg-[#0f172a] px-2 py-1.5 text-xs text-[#e5e7eb] placeholder-[#6b7280] focus:border-[#22c55e] focus:outline-none"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => removeExercise(idx)}
-                      className="text-[#6b7280] hover:text-red-400 text-sm leading-none"
-                    >
-                      ✕
-                    </button>
-                  </div>
-                ))}
-
-                <button
-                  type="button"
-                  onClick={addExercise}
-                  className="mt-1 flex items-center gap-1 text-xs text-[#22c55e] hover:opacity-80 transition-opacity"
-                >
-                  + 종목 추가
+                {weights.map((ex, wIdx) => {
+                  const globalIdx = exercises.findIndex(
+                    (e, i) => e.type === "weight" && exercises.slice(0, i + 1).filter((x) => x.type === "weight").length === wIdx + 1
+                  );
+                  return (
+                    <div key={wIdx} className="grid grid-cols-[1fr_68px_58px_58px_20px] gap-1.5 items-center">
+                      {(["name", "weight", "reps", "sets"] as const).map((field) => (
+                        <input
+                          key={field}
+                          type="text"
+                          placeholder={field === "name" ? "스쿼트" : field === "weight" ? "60" : field === "reps" ? "10회" : "5세트"}
+                          value={ex[field]}
+                          onChange={(e) => updateWeight(wIdx, field, e.target.value)}
+                          className="rounded border border-[#334155] bg-[#0f172a] px-2 py-1.5 text-xs text-[#e5e7eb] placeholder-[#6b7280] focus:border-[#22c55e] focus:outline-none"
+                        />
+                      ))}
+                      <button onClick={() => removeExercise(globalIdx)} className="text-[#6b7280] hover:text-red-400 text-sm">✕</button>
+                    </div>
+                  );
+                })}
+                <button onClick={addWeight} className="flex items-center gap-1 text-xs text-[#22c55e] hover:opacity-80 mt-1">
+                  + 웨이트 추가
                 </button>
               </div>
             ) : (
-              /* 보기 모드 */
-              parsedExercises.length === 0 ? (
-                <p className="text-sm text-[#6b7280]">기록 없음</p>
+              viewWeights.length === 0 ? (
+                <p className="text-xs text-[#6b7280]">기록 없음</p>
               ) : (
                 <div className="space-y-1">
-                  <div className="grid grid-cols-[1fr_70px_60px_60px] gap-1.5 text-xs text-[#6b7280] px-1 mb-1">
+                  <div className="grid grid-cols-[1fr_68px_58px_58px] gap-1.5 text-xs text-[#6b7280] px-1 mb-1">
                     <span>운동명</span><span>무게</span><span>횟수</span><span>세트</span>
                   </div>
-                  {parsedExercises.map((ex, idx) => (
-                    <div key={idx} className="grid grid-cols-[1fr_70px_60px_60px] gap-1.5 rounded bg-[#0f172a] px-3 py-2 text-xs text-[#e5e7eb]">
+                  {viewWeights.map((ex, i) => (
+                    <div key={i} className="grid grid-cols-[1fr_68px_58px_58px] gap-1.5 rounded bg-[#0f172a] px-3 py-2 text-xs text-[#e5e7eb]">
                       <span className="font-medium">{ex.name}</span>
-                      <span className="text-[#6b7280]">{ex.weight || "—"}</span>
+                      <span className="text-[#6b7280]">{ex.weight ? `${ex.weight}kg` : "—"}</span>
                       <span className="text-[#6b7280]">{ex.reps || "—"}</span>
                       <span className="text-[#6b7280]">{ex.sets || "—"}</span>
+                    </div>
+                  ))}
+                </div>
+              )
+            )}
+          </div>
+
+          {/* ── 유산소 섹션 ── */}
+          <div>
+            <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-[#6b7280]">
+              🏃 유산소
+            </p>
+            {editing ? (
+              <div className="space-y-2">
+                <div className="grid grid-cols-[1fr_90px_20px] gap-1.5 text-xs text-[#6b7280] px-1">
+                  <span>종류</span><span>시간(분)</span><span />
+                </div>
+                {cardios.map((ex, cIdx) => {
+                  const globalIdx = exercises.findIndex(
+                    (e, i) => e.type === "cardio" && exercises.slice(0, i + 1).filter((x) => x.type === "cardio").length === cIdx + 1
+                  );
+                  return (
+                    <div key={cIdx} className="grid grid-cols-[1fr_90px_20px] gap-1.5 items-center">
+                      <input
+                        type="text"
+                        placeholder="러닝"
+                        value={ex.name}
+                        onChange={(e) => updateCardio(cIdx, "name", e.target.value)}
+                        className="rounded border border-[#334155] bg-[#0f172a] px-2 py-1.5 text-xs text-[#e5e7eb] placeholder-[#6b7280] focus:border-[#22c55e] focus:outline-none"
+                      />
+                      <input
+                        type="text"
+                        placeholder="30"
+                        value={ex.minutes}
+                        onChange={(e) => updateCardio(cIdx, "minutes", e.target.value)}
+                        className="rounded border border-[#334155] bg-[#0f172a] px-2 py-1.5 text-xs text-[#e5e7eb] placeholder-[#6b7280] focus:border-[#22c55e] focus:outline-none"
+                      />
+                      <button onClick={() => removeExercise(globalIdx)} className="text-[#6b7280] hover:text-red-400 text-sm">✕</button>
+                    </div>
+                  );
+                })}
+                <button onClick={addCardio} className="flex items-center gap-1 text-xs text-[#22c55e] hover:opacity-80 mt-1">
+                  + 유산소 추가
+                </button>
+              </div>
+            ) : (
+              viewCardios.length === 0 ? (
+                <p className="text-xs text-[#6b7280]">기록 없음</p>
+              ) : (
+                <div className="space-y-1">
+                  {viewCardios.map((ex, i) => (
+                    <div key={i} className="flex items-center gap-3 rounded bg-[#0f172a] px-3 py-2 text-xs text-[#e5e7eb]">
+                      <span className="font-medium">{ex.name}</span>
+                      <span className="text-[#22c55e]">{ex.minutes}분</span>
                     </div>
                   ))}
                 </div>
@@ -237,8 +295,6 @@ export default function WorkoutModal({ date, post, isAdmin, onClose }: WorkoutMo
               />
             </div>
           )}
-
-          {/* 보기 모드 메모 */}
           {!editing && post?.content && (
             <div>
               <p className="mb-1 text-xs font-semibold uppercase tracking-widest text-[#6b7280]">메모</p>
@@ -248,29 +304,20 @@ export default function WorkoutModal({ date, post, isAdmin, onClose }: WorkoutMo
         </div>
 
         {/* 하단 버튼 */}
-        <div className="px-5 py-4 border-t border-[#334155] flex justify-between items-center">
+        <div className="px-5 py-4 border-t border-[#334155] flex items-center shrink-0">
           {!editing && isAdmin && post && (
             <Button variant="danger" size="sm" onClick={handleDelete} disabled={loading}>삭제</Button>
           )}
-          {!editing && !post && isAdmin && (
-            <span />
-          )}
-          {!editing && post && !isAdmin && <span />}
-
           <div className="flex gap-2 ml-auto">
             {editing ? (
               <>
-                <Button variant="ghost" size="sm" onClick={() => { setEditing(false); if (!post) onClose(); }}>
-                  취소
-                </Button>
+                <Button variant="ghost" size="sm" onClick={() => { setEditing(false); if (!post) onClose(); }}>취소</Button>
                 <Button size="sm" onClick={handleSave} disabled={loading}>
                   {loading ? "저장 중..." : "저장"}
                 </Button>
               </>
-            ) : (
-              isAdmin && (
-                <Button size="sm" onClick={() => setEditing(true)}>수정</Button>
-              )
+            ) : isAdmin && (
+              <Button size="sm" onClick={() => setEditing(true)}>수정</Button>
             )}
           </div>
         </div>

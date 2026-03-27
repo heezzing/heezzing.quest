@@ -4,7 +4,7 @@ import { useState } from "react";
 import { getCalendarGrid, formatDate, displayDate } from "@/lib/date";
 import WorkoutModal from "@/components/workout/WorkoutModal";
 import { MUSCLE_GROUPS, MUSCLE_COLORS } from "@/types";
-import type { WorkoutPost, MuscleGroup, Exercise } from "@/types";
+import type { WorkoutPost, MuscleGroup, Exercise, WeightExercise, CardioExercise } from "@/types";
 
 interface WorkoutCalendarProps {
   posts: WorkoutPost[];
@@ -131,7 +131,7 @@ export default function WorkoutCalendar({ posts, isAdmin }: WorkoutCalendarProps
             const dateStr = formatDate(date);
             const post = postMap.get(dateStr);
             const dayMuscles = post ? parseJson<MuscleGroup[]>(post.muscles, []) : [];
-            const isToday = dateStr === now.toISOString().split("T")[0];
+            const isToday = dateStr === formatDate(now);
             const isSelected = dateStr === selectedDate;
 
             return (
@@ -214,26 +214,52 @@ export default function WorkoutCalendar({ posts, isAdmin }: WorkoutCalendarProps
             ) : null;
           })()}
 
-          {/* 운동 기록 테이블 */}
+          {/* 운동 기록 - 웨이트 / 유산소 분리 */}
           {(() => {
-            const exs = parseJson<Exercise[]>(selectedPost.exercises, []);
-            return exs.length > 0 ? (
-              <div>
-                <div className="grid grid-cols-[1fr_70px_60px_60px] gap-1.5 text-xs text-[#6b7280] px-1 mb-1">
-                  <span>운동명</span><span>무게</span><span>횟수</span><span>세트</span>
-                </div>
-                <div className="space-y-1">
-                  {exs.map((ex, idx) => (
-                    <div key={idx} className="grid grid-cols-[1fr_70px_60px_60px] gap-1.5 rounded bg-[#0f172a] px-3 py-2 text-xs text-[#e5e7eb]">
-                      <span className="font-medium">{ex.name}</span>
-                      <span className="text-[#6b7280]">{ex.weight || "—"}</span>
-                      <span className="text-[#6b7280]">{ex.reps || "—"}</span>
-                      <span className="text-[#6b7280]">{ex.sets || "—"}</span>
+            const raw = parseJson<unknown[]>(selectedPost.exercises, []);
+            const exs = raw.map((e) => {
+              const ex = e as Record<string, string>;
+              if (ex.type === "cardio") return ex as unknown as CardioExercise;
+              return { type: "weight", name: ex.name ?? "", weight: ex.weight ?? "", reps: ex.reps ?? "", sets: ex.sets ?? "" } as WeightExercise;
+            });
+            const ws = exs.filter((e): e is WeightExercise => e.type === "weight");
+            const cs = exs.filter((e): e is CardioExercise => e.type === "cardio");
+            if (exs.length === 0) return null;
+            return (
+              <div className="space-y-3">
+                {ws.length > 0 && (
+                  <div>
+                    <p className="mb-1 text-xs text-[#6b7280]">🏋️ 웨이트</p>
+                    <div className="grid grid-cols-[1fr_68px_58px_58px] gap-1.5 text-xs text-[#6b7280] px-1 mb-1">
+                      <span>운동명</span><span>무게</span><span>횟수</span><span>세트</span>
                     </div>
-                  ))}
-                </div>
+                    <div className="space-y-1">
+                      {ws.map((ex, i) => (
+                        <div key={i} className="grid grid-cols-[1fr_68px_58px_58px] gap-1.5 rounded bg-[#0f172a] px-3 py-2 text-xs text-[#e5e7eb]">
+                          <span className="font-medium">{ex.name}</span>
+                          <span className="text-[#6b7280]">{ex.weight ? `${ex.weight}kg` : "—"}</span>
+                          <span className="text-[#6b7280]">{ex.reps || "—"}</span>
+                          <span className="text-[#6b7280]">{ex.sets || "—"}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+                {cs.length > 0 && (
+                  <div>
+                    <p className="mb-1 text-xs text-[#6b7280]">🏃 유산소</p>
+                    <div className="space-y-1">
+                      {cs.map((ex, i) => (
+                        <div key={i} className="flex items-center gap-3 rounded bg-[#0f172a] px-3 py-2 text-xs text-[#e5e7eb]">
+                          <span className="font-medium">{ex.name}</span>
+                          <span className="text-[#22c55e]">{ex.minutes}분</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
               </div>
-            ) : null;
+            );
           })()}
 
           {/* 메모 */}
