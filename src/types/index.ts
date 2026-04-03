@@ -120,10 +120,16 @@ export const TASK_COLORS = [
   "#6366f1", // indigo
 ] as const;
 
+export interface ChecklistItem {
+  text: string;
+  checked: boolean;
+}
+
 export interface StudyTask {
   id: number;
   title: string;
   description: string;
+  checklist: string;   // JSON: ChecklistItem[]
   status: StudyStatus;
   priority: number;    // 1=최고, 99=미지정
   start_date: string;  // YYYY-MM-DD

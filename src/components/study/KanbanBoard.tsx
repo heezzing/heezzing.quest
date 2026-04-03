@@ -4,7 +4,7 @@ import { useState } from "react";
 import KanbanColumn from "@/components/study/KanbanColumn";
 import TaskForm from "@/components/study/TaskForm";
 import Button from "@/components/ui/Button";
-import type { StudyTask, StudyStatus } from "@/types";
+import type { StudyTask, StudyStatus, ChecklistItem } from "@/types";
 
 interface KanbanBoardProps {
   tasks: StudyTask[];
@@ -56,6 +56,32 @@ export default function KanbanBoard({ tasks: initialTasks, isAdmin }: KanbanBoar
     setTasks((prev) => prev.map((t) => (t.id === task.id ? { ...t, priority } : t)));
   }
 
+  async function handleCheckToggle(task: StudyTask, idx: number) {
+    const items: ChecklistItem[] = (() => {
+      try { return JSON.parse(task.checklist ?? "[]"); }
+      catch { return []; }
+    })();
+    const updated = items.map((item, i) =>
+      i === idx ? { ...item, checked: !item.checked } : item
+    );
+    const body = {
+      title: task.title, description: task.description,
+      checklist: updated,
+      priority: task.priority,
+      start_date: task.start_date || task.date,
+      end_date: task.end_date || task.start_date || task.date,
+      color: task.color,
+    };
+    await fetch(`/api/study/${task.id}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+    setTasks((prev) => prev.map((t) =>
+      t.id === task.id ? { ...t, checklist: JSON.stringify(updated) } : t
+    ));
+  }
+
   async function handleDelete(id: number) {
     if (!confirm("정말 삭제할까요?")) return;
     await fetch(`/api/study/${id}`, { method: "DELETE" });
@@ -102,6 +128,7 @@ export default function KanbanBoard({ tasks: initialTasks, isAdmin }: KanbanBoar
             isAdmin={isAdmin}
             onMove={handleMoveStatus}
             onPriority={handlePriority}
+            onCheckToggle={handleCheckToggle}
             onEdit={(task) => setEditTarget(task)}
             onDelete={handleDelete}
           />

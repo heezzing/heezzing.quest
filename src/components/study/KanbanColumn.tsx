@@ -3,7 +3,7 @@
 import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
 import { displayDate } from "@/lib/date";
-import type { StudyTask, StudyStatus } from "@/types";
+import type { StudyTask, StudyStatus, ChecklistItem } from "@/types";
 
 interface KanbanColumnProps {
   status: StudyStatus;
@@ -13,6 +13,7 @@ interface KanbanColumnProps {
   isAdmin: boolean;
   onMove: (task: StudyTask, direction: "forward" | "back") => void;
   onPriority: (task: StudyTask, priority: number) => void;
+  onCheckToggle: (task: StudyTask, idx: number) => void;
   onEdit: (task: StudyTask) => void;
   onDelete: (id: number) => void;
 }
@@ -33,8 +34,13 @@ const PRIORITY_OPTIONS = [
   { value: 99, label: "미지정" },
 ];
 
+function parseChecklist(raw: string): ChecklistItem[] {
+  try { return JSON.parse(raw ?? "[]"); }
+  catch { return []; }
+}
+
 export default function KanbanColumn({
-  status, label, icon, tasks, isAdmin, onMove, onPriority, onEdit, onDelete,
+  status, label, icon, tasks, isAdmin, onMove, onPriority, onCheckToggle, onEdit, onDelete,
 }: KanbanColumnProps) {
   const sorted = [...tasks].sort((a, b) => (a.priority ?? 99) - (b.priority ?? 99));
 
@@ -102,6 +108,41 @@ export default function KanbanColumn({
               {task.description && (
                 <p className="text-xs text-[#6b7280] line-clamp-2">{task.description}</p>
               )}
+
+              {/* 체크리스트 */}
+              {(() => {
+                const items = parseChecklist(task.checklist);
+                if (items.length === 0) return null;
+                const doneCount = items.filter((c) => c.checked).length;
+                return (
+                  <div className="space-y-1">
+                    <p className="text-[10px] text-[#6b7280]">
+                      {doneCount}/{items.length} 완료
+                    </p>
+                    {items.map((item, idx) => (
+                      <button
+                        key={idx}
+                        type="button"
+                        onClick={() => onCheckToggle(task, idx)}
+                        className="flex w-full items-center gap-2 text-left group"
+                      >
+                        <span
+                          className="shrink-0 flex h-3.5 w-3.5 items-center justify-center rounded-sm border transition-colors"
+                          style={{
+                            borderColor: item.checked ? (task.color ?? "#22c55e") : "#334155",
+                            backgroundColor: item.checked ? (task.color ?? "#22c55e") : "transparent",
+                          }}
+                        >
+                          {item.checked && <span className="text-[8px] text-[#0f172a] font-bold">✓</span>}
+                        </span>
+                        <span className={`text-xs transition-colors ${item.checked ? "line-through text-[#6b7280]" : "text-[#e5e7eb] group-hover:text-white"}`}>
+                          {item.text}
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                );
+              })()}
 
               {/* 날짜 */}
               <p className="text-xs text-[#6b7280]">

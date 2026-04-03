@@ -13,16 +13,16 @@ export async function POST(req: NextRequest) {
   const denied = await requireAdmin();
   if (denied) return NextResponse.json(denied, { status: 403 });
 
-  const { title, description, status, priority, start_date, end_date, color } = await req.json();
+  const { title, description, checklist, status, priority, start_date, end_date, color } = await req.json();
 
   if (!title || !start_date) {
     return NextResponse.json({ error: "title, start_date required" }, { status: 400 });
   }
 
   await db.execute(
-    `INSERT INTO study_tasks (title, description, status, priority, start_date, end_date, color, date)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-    [title, description ?? "", status ?? "TODO", priority ?? 99,
+    `INSERT INTO study_tasks (title, description, checklist, status, priority, start_date, end_date, color, date)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    [title, description ?? "", JSON.stringify(checklist ?? []), status ?? "TODO", priority ?? 99,
      start_date, end_date ?? start_date, color ?? "#22c55e", start_date]
   );
 
