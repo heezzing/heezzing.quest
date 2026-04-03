@@ -4,6 +4,10 @@ import { useState } from "react";
 import { today } from "@/lib/date";
 import Button from "@/components/ui/Button";
 import { TASK_COLORS } from "@/types";
+
+function randomColor() {
+  return TASK_COLORS[Math.floor(Math.random() * TASK_COLORS.length)];
+}
 import type { StudyTask } from "@/types";
 
 interface TaskFormProps {
@@ -18,7 +22,7 @@ export default function TaskForm({ task, onSuccess, onClose }: TaskFormProps) {
   const [priority, setPriority]     = useState<string>(task?.priority !== 99 && task?.priority != null ? String(task.priority) : "");
   const [startDate, setStartDate]   = useState(task?.start_date || task?.date || today());
   const [endDate, setEndDate]       = useState(task?.end_date || task?.start_date || task?.date || today());
-  const [color, setColor]           = useState(task?.color ?? "#22c55e");
+  const [color] = useState(task?.color ?? randomColor());
   const [loading, setLoading]       = useState(false);
 
   async function handleSubmit(e: React.FormEvent) {
@@ -126,26 +130,6 @@ export default function TaskForm({ task, onSuccess, onClose }: TaskFormProps) {
               onChange={(e) => setEndDate(e.target.value)}
               className="w-full rounded border border-[#334155] bg-[#0f172a] px-3 py-2 text-sm text-[#e5e7eb] focus:border-[#22c55e] focus:outline-none"
             />
-          </div>
-        </div>
-
-        {/* 색상 선택 */}
-        <div>
-          <label className="mb-2 block text-xs text-[#6b7280]">색상</label>
-          <div className="flex gap-2 flex-wrap">
-            {TASK_COLORS.map((c) => (
-              <button
-                key={c}
-                type="button"
-                onClick={() => setColor(c)}
-                className="h-7 w-7 rounded-full border-2 transition-transform hover:scale-110"
-                style={{
-                  backgroundColor: c,
-                  borderColor: color === c ? "#fff" : "transparent",
-                  boxShadow: color === c ? `0 0 0 2px ${c}` : "none",
-                }}
-              />
-            ))}
           </div>
         </div>
 
