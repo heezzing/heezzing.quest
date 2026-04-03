@@ -75,29 +75,31 @@ export default function KanbanColumn({
               {/* 우선순위 드롭다운 + 제목 + 뱃지 */}
               <div className="flex items-start justify-between gap-2">
                 <div className="flex items-center gap-1.5 min-w-0">
-                  {/* 우선순위 드롭다운 */}
-                  {isAdmin ? (
-                    <select
-                      value={hasPriority ? task.priority : 99}
-                      onChange={(e) => onPriority(task, Number(e.target.value))}
-                      className="shrink-0 h-5 w-[62px] rounded text-[9px] font-bold text-center appearance-none cursor-pointer border-0 focus:outline-none"
-                      style={{
-                        backgroundColor: hasPriority ? task.color ?? "#22c55e" : "#334155",
-                        color: hasPriority ? "#0f172a" : "#6b7280",
-                      }}
-                    >
-                      {PRIORITY_OPTIONS.map((opt) => (
-                        <option key={opt.value} value={opt.value}>{opt.label}</option>
-                      ))}
-                    </select>
-                  ) : hasPriority ? (
-                    <span
-                      className="shrink-0 flex h-4 w-4 items-center justify-center rounded-full text-[9px] font-bold"
-                      style={{ backgroundColor: task.color ?? "#22c55e", color: "#0f172a" }}
-                    >
-                      {task.priority}
-                    </span>
-                  ) : null}
+                  {/* 우선순위: 동그라미+숫자, 관리자는 클릭 시 드롭다운 */}
+                  {(hasPriority || isAdmin) && (
+                    <div className="relative shrink-0">
+                      <span
+                        className="flex h-4 w-4 items-center justify-center rounded-full text-[9px] font-bold select-none"
+                        style={{
+                          backgroundColor: hasPriority ? (task.color ?? "#22c55e") : "#334155",
+                          color: hasPriority ? "#0f172a" : "#6b7280",
+                        }}
+                      >
+                        {hasPriority ? task.priority : "·"}
+                      </span>
+                      {isAdmin && (
+                        <select
+                          value={hasPriority ? task.priority : 99}
+                          onChange={(e) => onPriority(task, Number(e.target.value))}
+                          className="absolute inset-0 opacity-0 cursor-pointer w-full h-full"
+                        >
+                          {PRIORITY_OPTIONS.map((opt) => (
+                            <option key={opt.value} value={opt.value}>{opt.label}</option>
+                          ))}
+                        </select>
+                      )}
+                    </div>
+                  )}
 
                   <p className="text-sm font-medium text-[#e5e7eb] truncate">{task.title}</p>
                 </div>
