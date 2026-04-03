@@ -45,10 +45,13 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
   }
 
   // 전체 수정
-  const { title, description, date } = body;
+  const { title, description, priority, start_date, end_date, color } = body;
   await db.execute(
-    "UPDATE study_tasks SET title=?, description=?, date=?, updated_at=datetime('now') WHERE id=?",
-    [title, description ?? "", date, id]
+    `UPDATE study_tasks
+     SET title=?, description=?, priority=?, start_date=?, end_date=?, color=?, date=?, updated_at=datetime('now')
+     WHERE id=?`,
+    [title, description ?? "", priority ?? 99, start_date, end_date ?? start_date,
+     color ?? "#22c55e", start_date, id]
   );
 
   return NextResponse.json({ success: true });

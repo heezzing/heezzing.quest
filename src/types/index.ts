@@ -107,12 +107,29 @@ export type PortfolioPostInput = Omit<PortfolioPost, "id" | "created_at" | "upda
 // ---------- Study ----------
 export type StudyStatus = "TODO" | "ING" | "FINISH";
 
+export const TASK_COLORS = [
+  "#22c55e", // green
+  "#3b82f6", // blue
+  "#a855f7", // purple
+  "#ef4444", // red
+  "#f97316", // orange
+  "#eab308", // yellow
+  "#ec4899", // pink
+  "#06b6d4", // cyan
+  "#f59e0b", // amber
+  "#6366f1", // indigo
+] as const;
+
 export interface StudyTask {
   id: number;
   title: string;
   description: string;
   status: StudyStatus;
-  date: string;          // YYYY-MM-DD
+  priority: number;    // 1=최고, 99=미지정
+  start_date: string;  // YYYY-MM-DD
+  end_date: string;    // YYYY-MM-DD
+  color: string;       // hex
+  date: string;        // 하위 호환용 (= start_date)
   created_at: string;
   updated_at: string;
 }
