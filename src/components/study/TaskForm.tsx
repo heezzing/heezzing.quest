@@ -19,7 +19,7 @@ interface TaskFormProps {
 export default function TaskForm({ task, onSuccess, onClose }: TaskFormProps) {
   const [title, setTitle]           = useState(task?.title ?? "");
   const [description, setDescription] = useState(task?.description ?? "");
-  const [priority, setPriority]     = useState<string>(task?.priority !== 99 && task?.priority != null ? String(task.priority) : "");
+  const priority = task?.priority ?? 99;
   const [startDate, setStartDate]   = useState(task?.start_date || task?.date || today());
   const [endDate, setEndDate]       = useState(task?.end_date || task?.start_date || task?.date || today());
   const [color] = useState(task?.color ?? randomColor());
@@ -33,7 +33,7 @@ export default function TaskForm({ task, onSuccess, onClose }: TaskFormProps) {
     const body = {
       title,
       description,
-      priority: priority.trim() ? parseInt(priority) : 99,
+      priority,
       start_date: startDate,
       end_date: endDate || startDate,
       color,
@@ -91,19 +91,6 @@ export default function TaskForm({ task, onSuccess, onClose }: TaskFormProps) {
             onChange={(e) => setDescription(e.target.value)}
             rows={2}
             className="w-full rounded border border-[#334155] bg-[#0f172a] px-3 py-2 text-sm text-[#e5e7eb] placeholder-[#6b7280] focus:border-[#22c55e] focus:outline-none resize-none"
-          />
-        </div>
-
-        {/* 우선순위 */}
-        <div>
-          <label className="mb-1 block text-xs text-[#6b7280]">우선순위 (숫자가 작을수록 높음)</label>
-          <input
-            type="number"
-            min="1"
-            value={priority}
-            onChange={(e) => setPriority(e.target.value)}
-            placeholder="1, 2, 3 … (비우면 미지정)"
-            className="w-full rounded border border-[#334155] bg-[#0f172a] px-3 py-2 text-sm text-[#e5e7eb] placeholder-[#6b7280] focus:border-[#22c55e] focus:outline-none"
           />
         </div>
 

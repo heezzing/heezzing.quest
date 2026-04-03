@@ -1,4 +1,5 @@
-// Kanban 컬럼 (TODO / ING / FINISH)
+"use client";
+
 import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
 import { displayDate } from "@/lib/date";
@@ -11,6 +12,7 @@ interface KanbanColumnProps {
   tasks: StudyTask[];
   isAdmin: boolean;
   onMove: (task: StudyTask, direction: "forward" | "back") => void;
+  onPriority: (task: StudyTask, priority: number) => void;
   onEdit: (task: StudyTask) => void;
   onDelete: (id: number) => void;
 }
@@ -21,10 +23,19 @@ const BADGE_VARIANT: Record<StudyStatus, "todo" | "ing" | "finish"> = {
   FINISH: "finish",
 };
 
+// 드롭다운 선택지: 1~5 + 미지정
+const PRIORITY_OPTIONS = [
+  { value: 1, label: "1순위" },
+  { value: 2, label: "2순위" },
+  { value: 3, label: "3순위" },
+  { value: 4, label: "4순위" },
+  { value: 5, label: "5순위" },
+  { value: 99, label: "미지정" },
+];
+
 export default function KanbanColumn({
-  status, label, icon, tasks, isAdmin, onMove, onEdit, onDelete,
+  status, label, icon, tasks, isAdmin, onMove, onPriority, onEdit, onDelete,
 }: KanbanColumnProps) {
-  // priority 오름차순 (1이 최상단, 99=미지정은 최하단)
   const sorted = [...tasks].sort((a, b) => (a.priority ?? 99) - (b.priority ?? 99));
 
   return (
@@ -40,7 +51,6 @@ export default function KanbanColumn({
         </span>
       </div>
 
-      {/* Task 카드 목록 */}
       <div className="space-y-2">
         {sorted.length === 0 && (
           <p className="py-4 text-center text-xs text-[#6b7280]">퀘스트 없음</p>
@@ -56,17 +66,33 @@ export default function KanbanColumn({
               className="rounded border bg-[#0f172a] p-3 space-y-2"
               style={{ borderColor: task.color ? `${task.color}40` : "#334155" }}
             >
-              {/* 우선순위 + 제목 + 뱃지 */}
+              {/* 우선순위 드롭다운 + 제목 + 뱃지 */}
               <div className="flex items-start justify-between gap-2">
                 <div className="flex items-center gap-1.5 min-w-0">
-                  {hasPriority && (
+                  {/* 우선순위 드롭다운 */}
+                  {isAdmin ? (
+                    <select
+                      value={hasPriority ? task.priority : 99}
+                      onChange={(e) => onPriority(task, Number(e.target.value))}
+                      className="shrink-0 h-5 w-[62px] rounded text-[9px] font-bold text-center appearance-none cursor-pointer border-0 focus:outline-none"
+                      style={{
+                        backgroundColor: hasPriority ? task.color ?? "#22c55e" : "#334155",
+                        color: hasPriority ? "#0f172a" : "#6b7280",
+                      }}
+                    >
+                      {PRIORITY_OPTIONS.map((opt) => (
+                        <option key={opt.value} value={opt.value}>{opt.label}</option>
+                      ))}
+                    </select>
+                  ) : hasPriority ? (
                     <span
                       className="shrink-0 flex h-4 w-4 items-center justify-center rounded-full text-[9px] font-bold"
                       style={{ backgroundColor: task.color ?? "#22c55e", color: "#0f172a" }}
                     >
                       {task.priority}
                     </span>
-                  )}
+                  ) : null}
+
                   <p className="text-sm font-medium text-[#e5e7eb] truncate">{task.title}</p>
                 </div>
                 <Badge label={status} variant={BADGE_VARIANT[status]} />
@@ -77,13 +103,13 @@ export default function KanbanColumn({
                 <p className="text-xs text-[#6b7280] line-clamp-2">{task.description}</p>
               )}
 
-              {/* 날짜 범위 */}
+              {/* 날짜 */}
               <p className="text-xs text-[#6b7280]">
                 📅 {displayDate(task.start_date || task.date)}
                 {hasRange && ` → ${displayDate(task.end_date)}`}
               </p>
 
-              {/* 관리자 컨트롤 */}
+              {/* 관리자 버튼 */}
               {isAdmin && (
                 <div className="flex flex-wrap gap-1 pt-1">
                   {status !== "TODO" && (

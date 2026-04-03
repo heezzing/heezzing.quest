@@ -42,6 +42,20 @@ export default function KanbanBoard({ tasks: initialTasks, isAdmin }: KanbanBoar
     );
   }
 
+  async function handlePriority(task: StudyTask, priority: number) {
+    await fetch(`/api/study/${task.id}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        title: task.title, description: task.description,
+        priority, start_date: task.start_date || task.date,
+        end_date: task.end_date || task.start_date || task.date,
+        color: task.color,
+      }),
+    });
+    setTasks((prev) => prev.map((t) => (t.id === task.id ? { ...t, priority } : t)));
+  }
+
   async function handleDelete(id: number) {
     if (!confirm("정말 삭제할까요?")) return;
     await fetch(`/api/study/${id}`, { method: "DELETE" });
@@ -87,6 +101,7 @@ export default function KanbanBoard({ tasks: initialTasks, isAdmin }: KanbanBoar
             tasks={tasks.filter((t) => t.status === status)}
             isAdmin={isAdmin}
             onMove={handleMoveStatus}
+            onPriority={handlePriority}
             onEdit={(task) => setEditTarget(task)}
             onDelete={handleDelete}
           />
