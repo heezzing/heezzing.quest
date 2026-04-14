@@ -9,6 +9,7 @@ import type { StudyTask, StudyStatus, ChecklistItem } from "@/types";
 interface KanbanBoardProps {
   tasks: StudyTask[];
   isAdmin: boolean;
+  apiBase?: string;
 }
 
 const COLUMNS: { status: StudyStatus; label: string; icon: string }[] = [
@@ -17,7 +18,7 @@ const COLUMNS: { status: StudyStatus; label: string; icon: string }[] = [
   { status: "FINISH", label: "Completed",   icon: "✅" },
 ];
 
-export default function KanbanBoard({ tasks: initialTasks, isAdmin }: KanbanBoardProps) {
+export default function KanbanBoard({ tasks: initialTasks, isAdmin, apiBase = "/api/study" }: KanbanBoardProps) {
   const [tasks, setTasks] = useState(initialTasks);
   const [showForm, setShowForm] = useState(false);
   const [editTarget, setEditTarget] = useState<StudyTask | null>(null);
@@ -31,7 +32,7 @@ export default function KanbanBoard({ tasks: initialTasks, isAdmin }: KanbanBoar
 
     if (!newStatus) return;
 
-    await fetch(`/api/study/${task.id}`, {
+    await fetch(`${apiBase}/${task.id}`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ status: newStatus }),
@@ -43,7 +44,7 @@ export default function KanbanBoard({ tasks: initialTasks, isAdmin }: KanbanBoar
   }
 
   async function handlePriority(task: StudyTask, priority: number) {
-    await fetch(`/api/study/${task.id}`, {
+    await fetch(`${apiBase}/${task.id}`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -72,7 +73,7 @@ export default function KanbanBoard({ tasks: initialTasks, isAdmin }: KanbanBoar
       end_date: task.end_date || task.start_date || task.date,
       color: task.color,
     };
-    await fetch(`/api/study/${task.id}`, {
+    await fetch(`${apiBase}/${task.id}`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
@@ -113,6 +114,7 @@ export default function KanbanBoard({ tasks: initialTasks, isAdmin }: KanbanBoar
           task={editTarget ?? undefined}
           onSuccess={editTarget ? handleUpdated : handleCreated}
           onClose={() => { setShowForm(false); setEditTarget(null); }}
+          apiBase={apiBase}
         />
       )}
 

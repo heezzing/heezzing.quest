@@ -19,9 +19,10 @@ interface TaskFormProps {
   task?: StudyTask;
   onSuccess: (task: StudyTask) => void;
   onClose: () => void;
+  apiBase?: string;
 }
 
-export default function TaskForm({ task, onSuccess, onClose }: TaskFormProps) {
+export default function TaskForm({ task, onSuccess, onClose, apiBase = "/api/study" }: TaskFormProps) {
   const [title, setTitle]           = useState(task?.title ?? "");
   const [description, setDescription] = useState(task?.description ?? "");
   const [checklist, setChecklist]   = useState<ChecklistItem[]>(
@@ -61,7 +62,7 @@ export default function TaskForm({ task, onSuccess, onClose }: TaskFormProps) {
     };
 
     const method = task ? "PUT" : "POST";
-    const url    = task ? `/api/study/${task.id}` : "/api/study";
+    const url    = task ? `${apiBase}/${task.id}` : apiBase;
 
     const res = await fetch(url, {
       method,

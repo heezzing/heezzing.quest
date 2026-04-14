@@ -142,6 +142,11 @@ export interface StudyTask {
 
 export type StudyTaskInput = Omit<StudyTask, "id" | "created_at" | "updated_at">;
 
+// ---------- Daily ----------
+// Daily tasks share the same structure as Study tasks
+export type DailyTask = StudyTask;
+export type DailyTaskInput = StudyTaskInput;
+
 // ---------- API Response ----------
 export interface ApiResponse<T> {
   success: boolean;

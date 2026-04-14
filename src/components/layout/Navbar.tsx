@@ -8,6 +8,7 @@ const NAV_ITEMS = [
   { href: "/workout",   label: "Workout",   icon: "💪" },
   { href: "/portfolio", label: "Portfolio", icon: "🛠️" },
   { href: "/study",     label: "Study",     icon: "📚" },
+  { href: "/daily",     label: "Daily",     icon: "📅" },
 ];
 
 // 로고 + 메뉴만 담당 (nav wrapper는 NavbarWrapper에서)
