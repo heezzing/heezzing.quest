@@ -134,7 +134,7 @@ export default function OpicApp({ initial, today }: { initial: OpicPractice[]; t
           <Said rec={rec} slot="first" title="내가 한 말" onText={(t) => edit(rec.id, { first_text: t })} />
           <Panel>
             <h2 className="font-bold">다른 사람의 쉬운 예시</h2>
-            <p className={`text-sm ${MUTED}`}>외우지 말고 듣기만 해요. 누르면 한 문장씩 들려요.</p>
+            <p className={`text-sm ${MUTED}`}>외우지 말고 듣기만 해요. 누르면 한 문장씩 들려요. 안 들리면 무음 모드를 끄고 음량을 올려 주세요.</p>
             {view.q.ex.map(([en, ko]) => (
               <button key={en} onClick={() => say(en)} className="block w-full rounded-lg border border-[#475569] p-3 text-left active:border-[#22c55e]">
                 <span className="block font-bold">{en}</span>
