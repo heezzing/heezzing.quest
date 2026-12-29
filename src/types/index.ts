@@ -147,6 +147,20 @@ export type StudyTaskInput = Omit<StudyTask, "id" | "created_at" | "updated_at">
 export type DailyTask = StudyTask;
 export type DailyTaskInput = StudyTaskInput;
 
+// ---------- OPIc ----------
+export interface OpicPractice {
+  id: number;
+  qid: string;
+  first_text: string;
+  first_secs: number;
+  take: string;
+  second_text: string;
+  second_secs: number;
+  done: number;         // 0 | 1
+  practiced_on: string; // YYYY-MM-DD (한국 기준)
+  created_at: string;
+}
+
 // ---------- API Response ----------
 export interface ApiResponse<T> {
   success: boolean;

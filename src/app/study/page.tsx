@@ -5,6 +5,7 @@ import { isAdminEmail } from "@/lib/auth";
 import KanbanBoard from "@/components/study/KanbanBoard";
 import StudyCalendar from "@/components/study/StudyCalendar";
 import { toPlain } from "@/lib/db";
+import PrivatePage from "@/components/layout/PrivatePage";
 import type { StudyTask } from "@/types";
 
 async function getStudyTasks(): Promise<StudyTask[]> {
@@ -15,8 +16,11 @@ async function getStudyTasks(): Promise<StudyTask[]> {
 }
 
 export default async function StudyPage() {
-  const [session, tasks] = await Promise.all([auth(), getStudyTasks()]);
+  const session = await auth();
   const isAdmin = isAdminEmail(session?.user?.email);
+  if (!isAdmin) return <PrivatePage path="/study" />;
+
+  const tasks = await getStudyTasks();
 
   return (
     <div className="space-y-6 pt-4">

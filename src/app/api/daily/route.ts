@@ -3,6 +3,9 @@ import { db } from "@/lib/db";
 import { requireAdmin } from "@/lib/guard";
 
 export async function GET() {
+  const denied = await requireAdmin();
+  if (denied) return NextResponse.json(denied, { status: 403 });
+
   const rows = await db.execute(
     "SELECT * FROM daily_tasks ORDER BY priority ASC, created_at ASC"
   );

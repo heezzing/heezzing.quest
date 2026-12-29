@@ -9,21 +9,23 @@ import {
   calcWorkoutExp,
   calcStudyExp,
   calcPortfolioExp,
+  calcOpicExp,
   calcConsistencyStreak,
 } from "@/lib/exp";
-import { today } from "@/lib/date";
+import { today, todayInKorea } from "@/lib/date";
 import LevelCard from "@/components/dashboard/LevelCard";
 import StatsCard from "@/components/dashboard/StatsCard";
 import TodayQuest from "@/components/dashboard/TodayQuest";
 
 async function getDashboardData() {
-  const [workoutRows, studyRows, portfolioRows, todayWorkout, studyIngRows] =
+  const [workoutRows, studyRows, portfolioRows, todayWorkout, studyIngRows, opicRows] =
     await Promise.all([
       db.execute("SELECT date FROM workout_posts"),
       db.execute("SELECT status FROM study_tasks"),
       db.execute("SELECT id FROM portfolio_posts"),
       db.execute("SELECT id FROM workout_posts WHERE date = ?", [today()]),
       db.execute("SELECT id FROM study_tasks WHERE status = 'ING'"),
+      db.execute("SELECT practiced_on FROM opic_practices WHERE done = 1"),
     ]);
 
   const workoutDates = workoutRows.rows.map((r) => r.date as string);
@@ -38,22 +40,25 @@ async function getDashboardData() {
   const totalExp =
     calcWorkoutExp(workoutCount) +
     calcStudyExp(studyFinishCount, studyTodoCount) +
-    calcPortfolioExp(portfolioCount);
+    calcPortfolioExp(portfolioCount) +
+    calcOpicExp(opicRows.rows.length);
 
   return {
     level: calcLevel(totalExp),
     stats: calcStats({ workoutCount, studyFinishCount, studyTodoCount, portfolioCount, streakDays }),
     todayWorkoutDone: todayWorkout.rows.length > 0,
     hasStudyIng: studyIngRows.rows.length > 0,
+    todayOpicDone: opicRows.rows.some((r) => r.practiced_on === todayInKorea()),
   };
 }
 
 export default async function HomePage() {
-  const { level, stats, todayWorkoutDone, hasStudyIng } = await getDashboardData();
+  const { level, stats, todayWorkoutDone, hasStudyIng, todayOpicDone } = await getDashboardData();
 
   const quests = [
     { label: "Workout", href: "/workout", done: todayWorkoutDone, icon: "💪" },
     { label: "Study",   href: "/study",   done: hasStudyIng,      icon: "📚" },
+    { label: "OPIc",    href: "/opic",    done: todayOpicDone,    icon: "🎤" },
   ];
 
   return (

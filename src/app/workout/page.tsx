@@ -7,6 +7,7 @@ import { auth } from "@/lib/auth";
 import { isAdminEmail } from "@/lib/auth";
 import WorkoutCalendar from "@/components/workout/WorkoutCalendar";
 import { toPlain } from "@/lib/db";
+import PrivatePage from "@/components/layout/PrivatePage";
 import type { WorkoutPost } from "@/types";
 
 async function getWorkoutPosts(): Promise<WorkoutPost[]> {
@@ -15,8 +16,11 @@ async function getWorkoutPosts(): Promise<WorkoutPost[]> {
 }
 
 export default async function WorkoutPage() {
-  const [session, posts] = await Promise.all([auth(), getWorkoutPosts()]);
+  const session = await auth();
   const isAdmin = isAdminEmail(session?.user?.email);
+  if (!isAdmin) return <PrivatePage path="/workout" />;
+
+  const posts = await getWorkoutPosts();
 
   return (
     <div className="space-y-6 pt-4">

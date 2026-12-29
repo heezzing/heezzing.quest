@@ -9,6 +9,7 @@ const NAV_ITEMS = [
   { href: "/portfolio", label: "Portfolio", icon: "🛠️" },
   { href: "/study",     label: "Study",     icon: "📚" },
   { href: "/daily",     label: "Daily",     icon: "📅" },
+  { href: "/opic",      label: "OPIc",      icon: "🎤" },
 ];
 
 // 로고 + 메뉴만 담당 (nav wrapper는 NavbarWrapper에서)
@@ -16,14 +17,15 @@ export default function Navbar() {
   const pathname = usePathname();
 
   return (
-    <div className="flex items-center gap-4">
+    // 휴대폰에서는 메뉴가 둘째 줄로 내려간다
+    <div className="contents items-center gap-4 sm:flex">
       {/* 로고 */}
       <Link href="/" className="font-bold text-[#22c55e] tracking-widest text-sm" style={{ textShadow: "0 0 10px rgba(34,197,94,0.6)" }}>
         heezzing.quest
       </Link>
 
       {/* 메뉴 */}
-      <ul className="flex gap-1">
+      <ul className="order-last flex w-full justify-between gap-1 sm:order-none sm:w-auto sm:justify-start">
         {NAV_ITEMS.map(({ href, label, icon }) => {
           const active = pathname.startsWith(href);
           return (

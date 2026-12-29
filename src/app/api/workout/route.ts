@@ -3,6 +3,9 @@ import { db } from "@/lib/db";
 import { requireAdmin } from "@/lib/guard";
 
 export async function GET() {
+  const denied = await requireAdmin();
+  if (denied) return NextResponse.json(denied, { status: 403 });
+
   const rows = await db.execute("SELECT * FROM workout_posts ORDER BY date DESC");
   return NextResponse.json({ success: true, data: rows.rows });
 }

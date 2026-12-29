@@ -1,0 +1,118 @@
+// ============================================================
+// 오픽 연습 질문. 질문과 예시는 직접 새로 쓴 것(실제 시험 문제 아님)
+// 적힌 순서대로 나온다. 주제를 늘리려면 같은 모양으로 추가한다.
+// ============================================================
+export type OpicType = "habit" | "desc" | "past"; // 평소 습관 / 설명하기 / 지난 경험
+
+export interface OpicQuestion {
+  id: string;
+  topic: string;
+  type: OpicType;
+  en: string;
+  ko: string;
+  ex: [string, string][]; // [영어, 한국어]
+}
+
+export const OPIC_QUESTIONS: OpicQuestion[] = [
+  { id: 'home-habit', topic: '집', type: 'habit',
+    en: 'What do you usually do in your bed?', ko: '침대에서 보통 뭘 하나요?',
+    ex: [['I usually read comic books in my bed.', '저는 보통 침대에서 만화책을 읽어요.'],
+         ["That's because it is quiet at night.", '밤에는 조용하기 때문이에요.'],
+         ['For example, I read for thirty minutes before I sleep.', '예를 들면, 자기 전에 30분 동안 읽어요.'],
+         ['So I feel calm.', '그래서 마음이 편안해요.']] },
+  { id: 'music-desc', topic: '음악', type: 'desc',
+    en: 'What kind of music do you like? Tell me about it.', ko: '어떤 음악을 좋아하나요? 그 음악에 대해 말해 주세요.',
+    ex: [['I like slow piano music.', '저는 느린 피아노 음악을 좋아해요.'],
+         ["That's because it is soft and simple.", '부드럽고 단순하기 때문이에요.'],
+         ['There are no words in the songs.', '노래에 가사가 없어요.'],
+         ['So I feel relaxed.', '그래서 마음이 느긋해져요.']] },
+  { id: 'walk-habit', topic: '걷기', type: 'habit',
+    en: 'When do you usually go for a walk? What do you do while you walk?', ko: '보통 언제 산책하나요? 걸으면서 뭘 하나요?',
+    ex: [['I usually walk after dinner.', '저는 보통 저녁을 먹고 걸어요.'],
+         ["That's because I sit all day.", '하루 종일 앉아 있기 때문이에요.'],
+         ['For example, I walk to the river and call my sister.', '예를 들면, 강까지 걸어가면서 동생에게 전화해요.'],
+         ['So I feel fresh.', '그래서 상쾌해요.']] },
+  { id: 'home-desc', topic: '집', type: 'desc',
+    en: 'Tell me about your home. What does it look like?', ko: '집에 대해 말해 주세요. 어떻게 생겼나요?',
+    ex: [['My home is a small apartment.', '우리 집은 작은 아파트예요.'],
+         ["I like it because it is near a park.", '공원 근처라서 좋아해요.'],
+         ['There is a big window in the living room.', '거실에 큰 창문이 있어요.'],
+         ['So I feel happy in the morning.', '그래서 아침에 기분이 좋아요.']] },
+  { id: 'movie-habit', topic: '영화', type: 'habit',
+    en: 'How do you usually watch movies?', ko: '보통 영화를 어떻게 보나요?',
+    ex: [['I usually watch movies at the theater.', '저는 보통 극장에서 영화를 봐요.'],
+         ["That's because the screen is big.", '화면이 크기 때문이에요.'],
+         ['For example, I go there with my friend on Saturdays.', '예를 들면, 토요일마다 친구와 가요.'],
+         ['So I feel excited.', '그래서 신나요.']] },
+  { id: 'walk-desc', topic: '걷기', type: 'desc',
+    en: 'Tell me about a place where you like to walk.', ko: '걷기 좋아하는 곳에 대해 말해 주세요.',
+    ex: [['I like a park near my office.', '저는 회사 근처 공원을 좋아해요.'],
+         ["That's because it is never crowded.", '한 번도 붐비지 않기 때문이에요.'],
+         ['There are many old trees and a small lake.', '오래된 나무가 많고 작은 호수가 있어요.'],
+         ['So I feel peaceful there.', '그래서 거기 있으면 평화로워요.']] },
+  { id: 'music-habit', topic: '음악', type: 'habit',
+    en: 'When and where do you usually listen to music?', ko: '보통 언제, 어디서 음악을 듣나요?',
+    ex: [['I usually listen to music on the bus.', '저는 보통 버스에서 음악을 들어요.'],
+         ["That's because the ride is long.", '타는 시간이 길기 때문이에요.'],
+         ['For example, I listen to five or six songs every morning.', '예를 들면, 아침마다 대여섯 곡을 들어요.'],
+         ['So I feel awake.', '그래서 잠이 깨요.']] },
+  { id: 'movie-desc', topic: '영화', type: 'desc',
+    en: 'What kind of movies do you like? Tell me about them.', ko: '어떤 영화를 좋아하나요? 그 영화들에 대해 말해 주세요.',
+    ex: [['I like funny family movies.', '저는 웃긴 가족 영화를 좋아해요.'],
+         ["That's because the stories are easy.", '이야기가 쉽기 때문이에요.'],
+         ['There is always a happy ending.', '항상 행복하게 끝나요.'],
+         ['So I feel warm after the movie.', '그래서 보고 나면 마음이 따뜻해요.']] },
+  { id: 'rest-habit', topic: '쉬는 날', type: 'habit',
+    en: 'What do you usually do at home on your days off?', ko: '쉬는 날 집에서 보통 뭘 하나요?',
+    ex: [['I usually cook on my days off.', '저는 쉬는 날 보통 요리를 해요.'],
+         ["That's because I have more time.", '시간이 더 많기 때문이에요.'],
+         ['For example, I make soup and clean the kitchen.', '예를 들면, 국을 끓이고 부엌을 청소해요.'],
+         ['So I feel proud.', '그래서 뿌듯해요.']] },
+  { id: 'rest-desc', topic: '쉬는 날', type: 'desc',
+    en: 'Who do you like to spend your days off with? Tell me about that person.', ko: '쉬는 날 누구와 보내는 걸 좋아하나요? 그 사람에 대해 말해 주세요.',
+    ex: [['I like to spend time with my cousin.', '저는 사촌과 시간을 보내는 걸 좋아해요.'],
+         ["That's because we like the same food.", '좋아하는 음식이 같기 때문이에요.'],
+         ['My cousin is tall and talks a lot.', '사촌은 키가 크고 말이 많아요.'],
+         ['So I feel comfortable.', '그래서 편해요.']] },
+  { id: 'walk-past', topic: '걷기', type: 'past',
+    en: 'Tell me about the last time you went for a walk.', ko: '가장 최근에 산책한 이야기를 해 주세요.',
+    ex: [['I walked in my town last Sunday.', '지난 일요일에 동네를 걸었어요.'],
+         ['I went out because the weather was nice.', '날씨가 좋아서 나갔어요.'],
+         ['First, I bought some bread. Then, I sat on a bench.', '먼저 빵을 샀어요. 그다음 벤치에 앉았어요.'],
+         ['I felt very good.', '기분이 아주 좋았어요.']] },
+  { id: 'movie-past', topic: '영화', type: 'past',
+    en: 'Tell me about a movie you watched recently.', ko: '최근에 본 영화 이야기를 해 주세요.',
+    ex: [['I watched an old movie last week.', '지난주에 옛날 영화를 봤어요.'],
+         ['I watched it because my friend liked it.', '친구가 좋아해서 봤어요.'],
+         ['First, it was slow. Then, it was very exciting.', '처음에는 느렸어요. 그다음에는 아주 흥미진진했어요.'],
+         ['I felt surprised at the end.', '마지막에 놀랐어요.']] },
+  { id: 'home-past', topic: '집', type: 'past',
+    en: 'Tell me about something you did at home yesterday.', ko: '어제 집에서 한 일을 이야기해 주세요.',
+    ex: [['I cleaned my room yesterday.', '어제 방을 청소했어요.'],
+         ['I did it because it was messy.', '지저분해서 했어요.'],
+         ['First, I washed my clothes. Then, I moved my desk.', '먼저 옷을 빨았어요. 그다음 책상을 옮겼어요.'],
+         ['I felt tired but happy.', '피곤했지만 기뻤어요.']] },
+  { id: 'music-past', topic: '음악', type: 'past',
+    en: 'Tell me about a song you listened to a lot in the past.', ko: '예전에 많이 들었던 노래 이야기를 해 주세요.',
+    ex: [['I listened to a summer song a lot in high school.', '고등학교 때 여름 노래를 많이 들었어요.'],
+         ['I liked it because it was fast.', '빨라서 좋아했어요.'],
+         ['First, my friend played it for me. Then, we sang it together.', '먼저 친구가 들려줬어요. 그다음 같이 불렀어요.'],
+         ['I felt free.', '자유로운 기분이었어요.']] },
+  { id: 'rest-past', topic: '쉬는 날', type: 'past',
+    en: 'Tell me about your last day off. What did you do?', ko: '지난 쉬는 날 이야기를 해 주세요. 뭘 했나요?',
+    ex: [['I stayed at home on my last day off.', '지난 쉬는 날에는 집에 있었어요.'],
+         ['I stayed home because it rained.', '비가 와서 집에 있었어요.'],
+         ['First, I slept late. Then, I made pancakes.', '먼저 늦잠을 잤어요. 그다음 팬케이크를 만들었어요.'],
+         ['I felt lazy, but it was fun.', '게으른 기분이었지만 재미있었어요.']] },
+];
+
+export const OPIC_ORDER = ['답', '이유', '자세히', '마무리'];
+
+export const OPIC_TYPES: Record<OpicType, { name: string; detail: string; starts: string[] }> = {
+  habit: { name: '평소 습관', detail: '언제, 얼마나 자주, 그다음에 뭘 하는지',
+    starts: ['I usually ...', "That's because ...", 'For example, ...', 'So I feel ...'] },
+  desc: { name: '설명하기', detail: '어떻게 생겼는지, 뭐가 있는지',
+    starts: ['I like ... / My ... is ...', "That's because ...", 'There is ... / There are ...', 'So I feel ...'] },
+  past: { name: '지난 경험', detail: '언제, 무슨 일이 있었고, 어떻게 끝났는지',
+    starts: ['I went ... / I watched ...', '... because ...', 'First, ... Then, ...', 'I felt ...'] },
+};

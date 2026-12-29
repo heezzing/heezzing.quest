@@ -3,6 +3,9 @@ import { db } from "@/lib/db";
 import { requireAdmin } from "@/lib/guard";
 
 export async function GET(_: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  const denied = await requireAdmin();
+  if (denied) return NextResponse.json(denied, { status: 403 });
+
   const { id } = await params;
   const row = await db.execute("SELECT * FROM workout_posts WHERE id = ?", [id]);
   if (!row.rows[0]) return NextResponse.json({ error: "Not found" }, { status: 404 });

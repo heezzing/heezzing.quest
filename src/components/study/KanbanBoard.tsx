@@ -85,7 +85,7 @@ export default function KanbanBoard({ tasks: initialTasks, isAdmin, apiBase = "/
 
   async function handleDelete(id: number) {
     if (!confirm("정말 삭제할까요?")) return;
-    await fetch(`/api/study/${id}`, { method: "DELETE" });
+    await fetch(`${apiBase}/${id}`, { method: "DELETE" });
     setTasks((prev) => prev.filter((t) => t.id !== id));
   }
 

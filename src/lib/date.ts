@@ -15,6 +15,11 @@ export function today(): string {
   return formatDate(new Date());
 }
 
+// 한국 기준 오늘 날짜 (배포 서버는 UTC라서 따로 계산)
+export function todayInKorea(): string {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul" }).format(new Date());
+}
+
 // YYYY-MM-DD → M월 D일 표시
 export function displayDate(dateStr: string): string {
   const [, month, day] = dateStr.split("-");

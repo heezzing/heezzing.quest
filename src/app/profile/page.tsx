@@ -8,18 +8,19 @@ import { auth } from "@/lib/auth";
 import { isAdminEmail } from "@/lib/auth";
 import {
   calcLevel, calcStats, calcWorkoutExp, calcStudyExp,
-  calcPortfolioExp, calcConsistencyStreak,
+  calcPortfolioExp, calcOpicExp, calcConsistencyStreak,
 } from "@/lib/exp";
 import ProgressBar from "@/components/ui/ProgressBar";
 import Card from "@/components/ui/Card";
 import type { Profile, CharacterStats } from "@/types";
 
 async function getProfileData(): Promise<{ profile: Profile; stats: CharacterStats; level: number }> {
-  const [profileRow, workoutRows, studyRows, portfolioRows] = await Promise.all([
+  const [profileRow, workoutRows, studyRows, portfolioRows, opicRows] = await Promise.all([
     db.execute("SELECT * FROM profile WHERE id = 1"),
     db.execute("SELECT date FROM workout_posts"),
     db.execute("SELECT status FROM study_tasks"),
     db.execute("SELECT id FROM portfolio_posts"),
+    db.execute("SELECT id FROM opic_practices WHERE done = 1"),
   ]);
 
   const profile = profileRow.rows[0] as unknown as Profile;
@@ -35,7 +36,8 @@ async function getProfileData(): Promise<{ profile: Profile; stats: CharacterSta
   const totalExp =
     calcWorkoutExp(workoutCount) +
     calcStudyExp(studyFinishCount, studyTodoCount) +
-    calcPortfolioExp(portfolioCount);
+    calcPortfolioExp(portfolioCount) +
+    calcOpicExp(opicRows.rows.length);
 
   const levelData = calcLevel(totalExp);
   const stats = calcStats({ workoutCount, studyFinishCount, studyTodoCount, portfolioCount, streakDays });

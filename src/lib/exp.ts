@@ -9,6 +9,7 @@ const EXP_CONFIG = {
   study_todo: 5,            // Study TODO 생성
   study_finish: 20,         // Study FINISH 완료
   portfolio_post: 50,       // 포트폴리오 1개 등록
+  opic_practice: 10,        // 오픽 질문 1개 끝까지 연습
   consistency_bonus: 10,    // 연속 기록 보너스 (일당)
 };
 
@@ -51,6 +52,10 @@ export function calcStudyExp(finishCount: number, todoCount: number): number {
 
 export function calcPortfolioExp(postCount: number): number {
   return postCount * EXP_CONFIG.portfolio_post;
+}
+
+export function calcOpicExp(doneCount: number): number {
+  return doneCount * EXP_CONFIG.opic_practice;
 }
 
 // 연속 기록일 계산 (운동 날짜 배열 기반)

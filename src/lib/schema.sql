@@ -50,3 +50,17 @@ CREATE TABLE IF NOT EXISTS study_tasks (
   created_at  TEXT NOT NULL DEFAULT (datetime('now')),
   updated_at  TEXT NOT NULL DEFAULT (datetime('now'))
 );
+
+-- 오픽 말하기 연습 (녹음 파일은 저장하지 않음)
+CREATE TABLE IF NOT EXISTS opic_practices (
+  id           INTEGER PRIMARY KEY AUTOINCREMENT,
+  qid          TEXT NOT NULL,              -- lib/opic-questions.ts의 질문 id
+  first_text   TEXT NOT NULL DEFAULT '',
+  first_secs   INTEGER NOT NULL DEFAULT 0,
+  take         TEXT NOT NULL DEFAULT '',   -- 예시에서 가져온 표현
+  second_text  TEXT NOT NULL DEFAULT '',
+  second_secs  INTEGER NOT NULL DEFAULT 0,
+  done         INTEGER NOT NULL DEFAULT 0, -- 두 번째까지 말했으면 1
+  practiced_on TEXT NOT NULL,              -- YYYY-MM-DD (한국 기준)
+  created_at   TEXT NOT NULL DEFAULT (datetime('now'))
+);

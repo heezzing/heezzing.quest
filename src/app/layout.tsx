@@ -22,7 +22,7 @@ export default function RootLayout({
     <html lang="ko" className={`${geistMono.variable} h-full`}>
       <body className="min-h-full bg-[#0f172a] text-[#e5e7eb] antialiased">
         <NavbarWrapper />
-        <main className="mx-auto max-w-5xl px-4 pt-20 pb-12">
+        <main className="mx-auto max-w-5xl px-4 pt-28 pb-12 sm:pt-20">
           {children}
         </main>
       </body>
